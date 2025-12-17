@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolivia Fitness</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <div id="login-screen">
+        <img src="imagen/logo.png" alt="Logo Bolivia Fitness" class="login-logo" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
+        
+        <div class="login-box">
+            <h2 style="color: #003366;">Iniciar Sesión</h2>
+            <input type="email" placeholder="Correo electrónico" id="emailInput">
+            <p id="emailError" class="error-msg"></p>
+
+            <div class="password-container">
+                <input type="password" placeholder="Contraseña" id="passInput">
+                <span class="toggle-password" onclick="togglePasswordVisibility()">&#x1F441;</span>
+            </div>
+            
+            <button class="btn-animado" onclick="iniciarSesion()">Ingresar</button>
+        </div>
+    </div>
+
+    <div id="welcome-animation">
+        <p>¡Bienvenido a<br>Bolivia Fitness!</p>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div class="header-left">
+                <img src="imagen/logo.png" alt="BF" class="main-logo" onerror="this.src='https://via.placeholder.com/50?text=BF'">
+                
+                <div class="user-profile">
+                    <i class="fa fa-user-circle profile-pic-icon"></i> 
+                    <div>
+                        <h1>Bolivia Fitness</h1>
+                        <small id="user-display" style="font-size: 14px; opacity: 0.9; display: block; font-weight: normal;"></small>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div style="position: relative;">
+                <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+                <div class="dropdown-menu" id="menuDropdown">
+                    <button onclick="abrirTrabajadores()">Panel de Administración</button>
+                    <button onclick="abrirAlmacen()">Almacén (Stock Actual)</button> <button onclick="abrirHistorialUsuarios()">Historial de Usuarios</button>
+                    <button onclick="abrirPedidos()">Hacer Pedidos (Especiales)</button>
+                    <button onclick="location.reload()">Cerrar Sesión</button>
+                </div>
+            </div>
+        </header>
+
+        <h2 style="text-align: center; color: #003366; margin-top: 20px;">Nuestros Suplementos</h2>
+        <div class="catalog-container" id="product-list">
+            </div>
+
+        <div class="section-container" id="carrito-section">
+            <h2 style="color: #003366;">Carrito de Compras</h2>
+            <ul id="cart-items" style="list-style: none; padding: 0;">
+                <li>Tu carrito está vacío.</li>
+            </ul>
+            <div class="cart-total">Total a pagar: <span id="totalPrice">0</span> Bs</div>
+            
+            <hr>
+            <h3>Pagar (Monto exacto)</h3>
+            <input type="number" id="payAmount" placeholder="Monto exacto (Bs)">
+            <button class="btn-animado" style="width: auto;" onclick="calcularCambio()">Pagar</button>
+            <p id="changeResult" style="font-weight: bold; font-size: 1.1em;"></p>
+        </div>
+    </div>
+
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 id="info-title" style="color: #003366; border-bottom: 2px solid #003366; padding-bottom: 10px;"></h2>
+            <div id="info-body" style="text-align: left; margin-top: 15px; line-height: 1.6; color: #333;">
+                </div>
+        </div>
+    </div>
+
+    <div id="rating-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">¡Califica tu Experiencia!</h2>
+            <p>Hemos notado que has realizado varias compras. ¿Nos dejas 5 estrellas?</p>
+            <div class="rating" id="star-rating">
+                <span data-value="5" onclick="calificar(5)">&#9733;</span>
+                <span data-value="4" onclick="calificar(4)">&#9733;</span>
+                <span data-value="3" onclick="calificar(3)">&#9733;</span>
+                <span data-value="2" onclick="calificar(2)">&#9733;</span>
+                <span data-value="1" onclick="calificar(1)">&#9733;</span>
+            </div>
+            <p id="rating-message" style="margin-top: 15px;"></p>
+        </div>
+    </div>
+
+    <div id="worker-modal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">Panel de Administración</h2>
+            
+            <div id="worker-login">
+                <p>Ingrese la clave de administrador:</p>
+                <input type="password" id="worker-pass" placeholder="Clave">
+                <button class="btn-animado" onclick="verificarTrabajador()">Acceder</button>
+            </div>
+
+            <div id="worker-panel" style="display: none;">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="showTab('stock-tab')">Gestión de Stock</button>
+                    <button class="tab-btn" onclick="showTab('history-tab')">Historial de Compras</button>
+                    <button class="tab-btn" onclick="showTab('earnings-tab')">Reporte de Ganancias</button>
+                </div>
+                
+                <div id="stock-tab" class="tab-content active-tab">
+                    <h3>&#128229; Añadir Stock de Productos Existentes</h3>
+                    <p>Utilice esta sección para incrementar el stock de la tienda.</p>
+                    <ul id="stock-list-full" class="admin-list"></ul> <button class="btn-animado" style="background-color: #008000; margin-top: 15px;" onclick="abrirPedidoAbastecimiento()">Hacer Pedido de Abastecimiento</button> </div>
+
+                <div id="history-tab" class="tab-content">
+                    <h3>Registro de Transacciones</h3>
+                    <ul id="history-list" class="admin-list">
+                        <li>Aún no hay compras registradas.</li>
+                    </ul>
+                </div>
+
+                <div id="earnings-tab" class="tab-content">
+                    <h3>Resumen de Ganancias</h3>
+                    <p>Total de ventas brutas: <span id="totalVentas" style="font-weight: bold; color: #003366;">0 Bs</span></p>
+                    <p>Total de costos de producto: <span id="totalCostos" style="font-weight: bold; color: #CC0000;">0 Bs</span></p>
+                    <hr>
+                    <p>Ganancia Neta Acumulada: <span id="gananciaNeta" style="font-weight: bold; font-size: 1.2em; color: green;">0 Bs</span></p>
+                    <button class="btn-animado" style="background-color: #CC0000; width: 50%; margin-top: 10px;" onclick="resetHistory()">Reiniciar Historial de Ventas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="storage-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">&#128230; Almacén (Stock Disponible)</h2>
+            <ul id="storage-list" class="admin-list">
+                </ul>
+        </div>
+    </div>
+    <div id="user-history-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">&#128100; Historial de Usuarios</h2>
+            <p>Correos que han iniciado sesión:</p>
+            <ul id="user-list" class="admin-list" style="max-height: 300px;">
+                </ul>
+        </div>
+    </div>
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">Hacer un Pedido Especial</h2>
+            <input type="text" id="order-name" placeholder="Tu Nombre">
+            <input type="text" id="order-supp" placeholder="Suplemento deseado">
+            <input type="text" id="order-day" placeholder="Día de entrega deseado (ej: Martes)">
+            <button class="btn-animado" onclick="enviarPedido()">Enviar Pedido por WhatsApp</button>
+            <div id="success-animation">
+                <br>
+                <span style="font-size: 50px; color: green;">&#10004;</span>
+                <p>¡Gracias por su pedido!</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="refill-order-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="cerrarModales()">&times;</span>
+            <h2 style="color: #003366;">&#128666; Pedido de Abastecimiento</h2>
+            <p>Solicitar productos a nuestro proveedor (simulado).</p>
+            
+            <label for="supplier-product">Seleccionar Producto:</label>
+            <select id="supplier-product" style="margin-bottom: 10px;"></select>
+            
+            <label for="supplier-qty">Cantidad a Comprar:</label>
+            <input type="number" id="supplier-qty" value="50" min="1" style="width: 100%;">
+            
+            <label for="supplier-cost">Costo Total de Compra (Bs):</label>
+            <input type="number" id="supplier-cost" placeholder="Costo total de esta compra" style="width: 100%;">
+            
+            <button class="btn-animado" onclick="procesarPedidoAbastecimiento()">Confirmar Compra y Abastecer</button>
+            <p id="refill-msg" style="margin-top: 15px; font-weight: bold;"></p>
+        </div>
+    </div>
+
+
+    <div class="social-float-container">
+        <a href="https://wa.me/59176754322" target="_blank" class="social-float whatsapp-float">
+            <i class="fab fa-whatsapp"></i><span class="tooltip">76754322</span>
+        </a>
+        <a href="https://instagram.com/BoliviaFitness" target="_blank" class="social-float instagram-float">
+            <i class="fab fa-instagram"></i><span class="tooltip">@BoliviaFitness</span>
+        </a>
+        <a href="https://tiktok.com/@BoliviaFitness" target="_blank" class="social-float tiktok-float">
+            <i class="fab fa-tiktok"></i><span class="tooltip">@BoliviaFitness</span>
+        </a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
